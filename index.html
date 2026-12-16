@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>꿈행열차 침대칸</title>
+<title>꿈행열차 · 매일 밤 11시, 같이 잠드는 기차</title>
+<meta name="description" content="매일 밤 11시 청량리에서 출발해 아침 7시 정동진에 닿는 잠의 기차. 구름이 되어 다른 승객들과 같은 열차에서 잠들어요.">
+<meta name="theme-color" content="#0f2426">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="꿈행열차">
+<meta property="og:title" content="꿈행열차 · 매일 밤 11시, 같이 잠드는 기차">
+<meta property="og:description" content="청량리에서 정동진까지, 구름이 되어 다른 승객들과 같은 열차에서 잠들어요.">
+<meta property="og:image" content="https://kkum-train.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="art-256.png">
+<link rel="apple-touch-icon" href="art-256.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -356,7 +368,7 @@ body.private .tbtn{display:none}
   <button id="previewBtn" hidden>도착 화면 미리보기</button>
   <button class="mlink" data-open-letter><svg class="envi" viewBox="0 0 48 36" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="33" rx="4" fill="#f4ead9" stroke="#c9b9a0"/><path d="M2 4l22 16 22-16" fill="none" stroke="#c9b9a0" stroke-width="1.5"/><circle cx="24" cy="20" r="5" fill="#c07a63"/></svg>역장님 편지 읽기</button>
   <button class="tlink" data-open-test hidden>시간 테스트 열기</button>
-  <p class="note">다른 승객과 운행표는 예시예요. 아이폰에서는 홈 화면에 추가하지 말고 사파리에서 열어야 화면을 꺼도 자장가가 이어져요.</p>
+  <p class="note"><span id="demoNote">미리 타보기에서 보이는 다른 승객은 예시예요. </span>아이폰에서는 홈 화면에 추가하지 말고 사파리에서 열어야 화면을 꺼도 자장가가 이어져요.</p>
  </footer>
 </main>
 
@@ -495,6 +507,7 @@ body.private .tbtn{display:none}
   <p class="waiting" id="dWait"></p>
   <button class="primary" id="boardBtn">탑승하기</button>
   <p class="hint" id="hint"></p>
+  <p class="hint" id="tzNote" hidden></p>
   <div class="mtk" aria-label="승차권"><div><b id="mSeat">침대는 탈 때 정해져요</b><span id="tDate">오늘 밤</span></div><div class="r"><b id="mFrom">23:00 출발</b><span>07:00 정동진 도착</span></div></div>
   <p class="last" id="lastNight" hidden></p>
   <button class="mlink" id="closetBtn"><svg class="envi" viewBox="-30 -58 60 62" aria-hidden="true"><use href="#cl" style="color:#5f8a82"/></svg><span id="closetTxt">내 구름 꾸미기 · 스탬프 0/9</span></button>
@@ -548,6 +561,8 @@ const $=id=>document.getElementById(id);
 const TEST=true;
 const CLK={on:false,v0:0,r0:0,sp:1};
 const NOW=()=>CLK.on?CLK.v0+(Date.now()-CLK.r0)*CLK.sp:Date.now();
+/* 열차는 폰 시간대와 상관없이 한국 시간(UTC+9) 기준. kd()로 만든 Date는 getUTC*가 한국 시각 */
+const KST=9*36e5,kd=ms=>new Date(ms+KST),kms=d=>d.getTime()-KST,ABROAD=(()=>{try{return new Date().getTimezoneOffset()!==-540}catch(e){return false}})();
 const KEY0='kkumtrain-v0',ARRIVE=480,ME=6,SEATS=10,CARS=3,CAP=CARS*SEATS,RIDERS=28,CUTOFF=300;
 const TFULL={on:false},TFEW={n:0};
 /* 서버(Supabase) 상태. on이면 숫자와 승객은 모두 진짜 */
@@ -579,7 +594,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const pad=n=>String(n).padStart(2,'0');
 const fmt=m=>{const t=((23*60+Math.floor(m))%1440+1440)%1440;return pad(Math.floor(t/60))+':'+pad(t%60)};
-const realMin=()=>{const d=new Date(NOW()),h=d.getHours(),mm=d.getMinutes()+d.getSeconds()/60;return h>=22?(h-23)*60+mm:h<7?60+h*60+mm:null};
+const realMin=()=>{const d=kd(NOW()),h=d.getUTCHours(),mm=d.getUTCMinutes()+d.getUTCSeconds()/60;return h>=22?(h-23)*60+mm:h<7?60+h*60+mm:null};
 const phase=()=>{const r=realMin();return r===null?'day':r<0?'platform':'night'};
 const dur=n=>{const h=Math.floor(n/60),m=n%60;return h?(m?`${h}시간 ${m}분`:`${h}시간`):`${m}분`};
 const setText=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
@@ -587,7 +602,7 @@ let trip=null,soundOn=false,toastT=0,priv=false,rainOn=true,trainOn=true,musicOn
 const readPrefs=()=>{try{rainOn=localStorage.getItem('kkum-rain')!=='off';musicOn=localStorage.getItem('kkum-music')!=='off';trainOn=localStorage.getItem('kkum-train')!=='off'}catch(e){}};readPrefs();
 const savePref=(k,v)=>{try{localStorage.setItem(k,v?'on':'off')}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY_(),JSON.stringify(trip))}catch(e){}};
-const arriveTs=t=>{const d=new Date(t.boardedAt);if(d.getHours()>=7)d.setDate(d.getDate()+1);d.setHours(7,0,0,0);return d.getTime()};
+const arriveTs=t=>{const d=kd(t.boardedAt);if(d.getUTCHours()>=7)d.setUTCDate(d.getUTCDate()+1);d.setUTCHours(7,0,0,0);return kms(d)};
 const keepLast=t=>{if(!t||t.sim)return;try{const r=t.stampI!=null?getStamps()[t.stampI]:null;localStorage.setItem(LAST_(),JSON.stringify({at:arriveTs(t),sleepAt:t.sleepAt,wakes:t.wakes||0,st:r?r.st:null,seen:!!t.arrived}))}catch(e){}};
 const load=()=>{try{const t=JSON.parse(localStorage.getItem(KEY_())||'null');if(!t)return null;
  const alive=t.sim?NOW()-t.boardedAt<10*36e5&&!(!t.simNight&&realMin()!==null):NOW()<arriveTs(t)+5*36e5;
@@ -862,7 +877,7 @@ function frame(now){
  requestAnimationFrame(frame);
  if(now-last<33||(!visible&&!priv)||!(OVL||=[$('board'),$('arrive')]).every(o=>o.hidden))return;
  const dt=Math.min(.12,(now-last)/1000);last=now;
- const t=(now-t0)/1000,mm=trainMin(),go=mm<0?0:sm(Math.min(1,mm*60/7));dist+=55*(.92+.08*Math.sin(t/37))*dt*go;
+ const t=(now-t0)/1000,mm=trainMin(),go=mm<0?0:sm(Math.min(1,mm*60/7));if(STN&&mm>2)STN=null;dist+=55*(.92+.08*Math.sin(t/37))*dt*go;
  rainAmt+=((rainOn?1:0)-rainAmt)*Math.min(1,dt*.6);
  draw(t,dt);
 }
@@ -872,7 +887,7 @@ resize();
 if(!reduce)requestAnimationFrame(frame);
 
 /* ---------- 소리: 자장가 + 빗소리 + 멀리서 달리는 기차 (파일) ---------- */
-/* 자장가: Pixabay 'Midnight Reef Sleep Ocean Lullaby', 비: 'Calming Rain', 기차: freesound_community 'Inside train start, cruise and stop' (Pixabay 콘텐츠 라이선스) */
+/* 자장가: Pixabay 'Midnight Reef Sleep Ocean Lullaby', 비: 'Calming Rain', 기차(반복): sspsurvival 'Train sleepers, train wheels, freight train', 출발·도착: freesound_community 'Inside train start, cruise and stop' (Pixabay 콘텐츠 라이선스) */
 const SND={music:'snd/lullaby.mp3',rain:'snd/rain.wav',train:'snd/train.wav'},FXS={depart:'snd/depart.mp3',arrive:'snd/arrive.mp3'};
 /* 아이폰은 볼륨을 코드로 못 바꿔서, 소리끼리의 크기 비율은 파일에 미리 넣어 둠 */
 const VOL={music:1,rain:1,train:1},LAYERS=['music','rain','train'];
@@ -988,13 +1003,13 @@ function openArrive(){
 }
 let phSnap=true;
 function boardUI(){
- const ph=phase(),r=realMin(),d=new Date(NOW()),sc=$('scene'),sb=$('sbStatus');
- setText('lClock',pad(d.getHours())+':'+pad(d.getMinutes()));
+ const ph=phase(),r=realMin(),d=kd(NOW()),sc=$('scene'),sb=$('sbStatus');
+ setText('lClock',pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()));
  if(sc.dataset.ph!==ph){if(ph==='day'||phSnap){sc.classList.add('snap');setTimeout(()=>sc.classList.remove('snap'),80)}sc.dataset.ph=ph}
  phSnap=false;
  let from='23:00 출발';
  if(ph==='day'){
-  const left=Math.max(0,Math.ceil((23*3600-(d.getHours()*3600+d.getMinutes()*60+d.getSeconds()))/60));
+  const left=Math.max(0,Math.ceil((23*3600-(d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds()))/60));
   sb.textContent='대기';sb.setAttribute('fill','#9fb8af');
   setText('dCount',`${dur(left)} 뒤 출발`);
   setText('dWait',liveOn()?dayLiveText():fakeOK()?`${Math.round(20+150*Math.pow(1-Math.min(1,left/960),1.8))}명이 오늘 밤 열차를 기다리고 있어요`:'오늘 밤 11시 열차를 기다리고 있어요');
@@ -1017,6 +1032,7 @@ function boardUI(){
   else{setText('dWait',`${NR()}명이 자고 있어요`);setText('hint','중간 탑승은 새벽 4시에 마감됐어요. 오늘 밤 11시 열차를 기다리는 동안 미리 타볼 수 있어요.');setText('boardBtn','미리 타보기')}
  }
  if(!known()&&ph!=='day')setText('dWait',LIVE.st==='off'?'지금은 다른 승객이 보이지 않아요. 그래도 똑같이 탈 수 있어요.':'다른 승객을 불러오는 중이에요');
+ if(ABROAD){$('tzNote').hidden=false;const kh=d.getUTCHours();setText('tzNote',`꿈행열차는 한국 시간 기준이에요. 지금 한국은 ${kh<12?'오전':'오후'} ${kh%12||12}시${d.getUTCMinutes()?` ${d.getUTCMinutes()}분이에요`:'예요'}. 한국 밤 시간이 아닐 때는 미리 타보기로 언제든 혼자 탈 수 있어요.`)}
  setText('mFrom',from);
  const full=ph!=='day'&&seatsLeft()<=0&&!(ph==='night'&&r>=CUTOFF);
  setText('mSeat',trip?seatName(trip):full?'자유석':ph==='day'?'침대는 탈 때 정해져요':'빈 침대 자동 배정');
@@ -1186,8 +1202,8 @@ const inkOf=s=>INKS[s==null?3:s<60?0:s<150?1:2];
 const smk=(name,rec,cls='')=>{if(!rec)return `<div class="smk ${cls}">${name}</div>`;const [c]=inkOf(rec.s);const r=((rec.d||'').length*7+name.length*5)%17-8;return `<div class="smk on ${cls}" style="--ink-c:${c};--r:${r}deg">${name}<small>${rec.d||''}</small></div>`};
 function awardStamp(t){
  if(!t||t.sim||t.stamped)return null;
- const S=getStamps(),i=S.length,d=new Date(arriveTs(t));
- const rec={st:i%NST,d:`${d.getMonth()+1}.${d.getDate()}`,s:t.sleepAt??null};
+ const S=getStamps(),i=S.length,d=kd(arriveTs(t));
+ const rec={st:i%NST,d:`${d.getUTCMonth()+1}.${d.getUTCDate()}`,s:t.sleepAt??null};
  S.push(rec);try{localStorage.setItem(SKEY(),JSON.stringify(S))}catch(e){}
  t.stamped=true;t.stampI=i;if(t===trip)save();return i;
 }
@@ -1281,8 +1297,8 @@ function renderRoute(m){
 function applyMode(){const demo=!!(trip&&trip.sim),free=!!(trip&&trip.free);document.body.classList.toggle('free',free);
  setText('seatLine',free?'자유석이에요. 다른 승객에게는 보이지 않고, 노크도 오지 않아요.':`${seatName(trip)}, 창가 ${seatNo(trip)>SEATS/2?'아래칸':'위칸'}이에요.`);
  setText('legend',free?'자유석에서는 칸마다 몇 명이 깨어 있는지만 창 불빛으로 보여요.':'불 켜진 칸은 아직 깨어 있는 승객이고, 테두리가 있는 칸이 내 자리예요.');
-setText('brand',(demo?'꿈행열차 미리 타보기':'꿈행열차')+(CLK.on?', 시간 테스트 중':''));$('previewBtn').hidden=!demo}
-function dates(){const d=new Date(trip&&!trip.sim?trip.boardedAt:NOW());if(d.getHours()<7)d.setDate(d.getDate()-1);$('tDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 밤`;d.setDate(d.getDate()+1);$('aDate').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 아침`}
+$('demoNote').hidden=!demo;setText('brand',(demo?'꿈행열차 미리 타보기':'꿈행열차')+(CLK.on?', 시간 테스트 중':''));$('previewBtn').hidden=!demo}
+function dates(){const d=kd(trip&&!trip.sim?trip.boardedAt:NOW());if(d.getUTCHours()<7)d.setUTCDate(d.getUTCDate()-1);$('tDate').textContent=`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 밤`;d.setUTCDate(d.getUTCDate()+1);$('aDate').textContent=`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일 아침`}
 
 const newTrip=()=>{const rm=realMin(),sim=rm===null||rm>=CUTOFF,left=seatsLeft(),free=!sim&&left<=0,o=sim?2*SEATS+ME:Math.min(CAP-1,CAP-left);return {boardedAt:NOW(),sim,simNight:sim&&rm!==null,start:sim?0:rm,from:!sim&&rm>0?lastIdx(rm):0,free,order:free?null:o,car:free?null:Math.floor(o/SEATS)+1,seatIdx:free?null:o%SEATS,seed:Math.floor(Math.random()*2e9)+1,wakes:0,lampOffAt:null,sleepAt:null}};
 $('boardBtn').onclick=()=>{
@@ -1352,14 +1368,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('letter').hidden
 letterUI();
 /* 시간 테스트 */
 function fastUI(){const b=$('tFast');b.firstChild.textContent=CLK.sp>1?'보통 속도로':'빨리 감기';b.querySelector('small').textContent=CLK.sp>1?'지금은 60배':'지금부터 60배'}
-function testLabel(){const d=new Date(NOW());setText('testBtn',CLK.on?`테스트 ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${CLK.sp>1?', 60배':''}`:'시간 테스트')}
+function testLabel(){const d=kd(NOW());setText('testBtn',CLK.on?`테스트 ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}${CLK.sp>1?', 60배':''}`:'시간 테스트')}
 function testGo(k){
  if(k==='fast'){const v=NOW();CLK.on=true;CLK.v0=v;CLK.r0=Date.now();CLK.sp=CLK.sp>1?1:60;fastUI();toast(CLK.sp>1?'시간이 60배로 흘러요. 1초에 1분씩 지나가요.':'시간이 다시 보통으로 흘러요.');testLabel();return}
  try{localStorage.removeItem(KEY0+'-test');localStorage.removeItem('kkum-last-test')}catch(e){}
  trip=null;hush();
  if(k==='real'){phSnap=true;TFULL.on=false;TFEW.n=0;CLK.on=false;CLK.sp=1;fastUI();trip=load();quietReset();if(trip){enterCar();if(trainMin()>=ARRIVE){trip.arrived=true;openArrive()}}else showLobby();toast('실제 시간으로 돌아왔어요.');testLabel();return}
- const at={stamps:[15,0,0],few:[1,30,0],first:[15,0,0],full:[22,50,0],day:[15,0,0],plat:[22,20,0],depart:[22,59,40],ride:[1,30,0],arrive:[6,59,40],end:[7,20,0],mid:[1,30,0],late:[4,30,0]}[k],d=new Date(Date.now());d.setHours(at[0],at[1],at[2],0);
- CLK.on=true;CLK.sp=1;CLK.v0=d.getTime();CLK.r0=Date.now();fastUI();
+ const at={stamps:[15,0,0],few:[1,30,0],first:[15,0,0],full:[22,50,0],day:[15,0,0],plat:[22,20,0],depart:[22,59,40],ride:[1,30,0],arrive:[6,59,40],end:[7,20,0],mid:[1,30,0],late:[4,30,0]}[k],d=kd(Date.now());d.setUTCHours(at[0],at[1],at[2],0);
+ CLK.on=true;CLK.sp=1;CLK.v0=kms(d);CLK.r0=Date.now();fastUI();
  TFULL.on=k==='full';TFEW.n=k==='few'?6:0;if(k==='first'){try{localStorage.removeItem(LKEY)}catch(e){}letterUI()}quietReset();phSnap=true;
  if(k==='stamps'){try{localStorage.setItem(SKEY(),JSON.stringify([-20,40,70,95,140,30,200,55,80].map((v,i)=>({st:i,d:`11.${18+i}`,s:v}))))}catch(e){}}
  if(['day','plat','mid','late','full','first','stamps'].includes(k)){showLobby();if(k==='stamps')setTimeout(openCloset,300)}
@@ -1416,7 +1432,7 @@ const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
 const dayBefore=d=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-1);return x.toISOString().slice(0,10)};
 function dayLiveText(){
- const n=LIVE.counts[new Date(NOW()).getHours()<12?LIVE.night:dayBefore(LIVE.night)]||0,here=[...PL.peers.values()].length;
+ const n=LIVE.counts[kd(NOW()).getUTCHours()<12?LIVE.night:dayBefore(LIVE.night)]||0,here=[...PL.peers.values()].length;
  return n>0?`어젯밤 열차에는 ${n}명이 탔어요`:here>0?`지금 대합실에 ${here+1}명이 있어요`:'오늘 밤 11시 열차를 기다리고 있어요';
 }
 function liveSend(ev,payload){if(LIVE.ch&&LIVE.joined&&liveOn())try{LIVE.ch.send({type:'broadcast',event:ev,payload}).catch(()=>{})}catch(e){}}
@@ -1438,7 +1454,7 @@ async function liveBoard(){
   if(d.o_seat&&d.o_seat<=CAP){const o=d.o_seat-1;t.free=false;t.order=o;t.car=Math.floor(o/SEATS)+1;t.seatIdx=o%SEATS;LIVE.bySeat.set(d.o_seat,{night:d.o_night,seat:d.o_seat,asleep_at:null})}
   else{t.free=true;t.order=null;t.car=null;t.seatIdx=null}
   LIVE.riders=Math.max(LIVE.riders,d.o_riders);if(!t.free)LIVE.seated=Math.max(LIVE.seated,d.o_seat);save();liveRefresh();
- }catch(e){if(trip){trip.live=false;save()}setTimeout(()=>toast('서버에 닿지 않아서 이번에는 혼자 타고 있어요. 수면 기록은 그대로 남아요.'),400)}
+ }catch(e){if(trip){trip.live=false;save()}const closed=/closed/.test(String(e&&(e.message||e)));setTimeout(()=>toast(closed?'지금은 탑승 시간이 아니라서 이번에는 혼자 타고 있어요. 수면 기록은 그대로 남아요.':'서버에 닿지 않아서 이번에는 혼자 타고 있어요. 수면 기록은 그대로 남아요.'),400)}
 }
 async function liveRefresh(first){
  const sb=LIVE.sb;if(!sb)return;
