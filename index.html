@@ -896,7 +896,32 @@ const AU={},FX={};let fade=1;
 const wantL=k=>k==='music'?musicOn:k==='rain'?rainOn:trainOn;
 const anyOn=()=>musicOn||rainOn||trainOn;
 function au(k){if(!AU[k]){const a=new Audio();a.src=SND[k];a.loop=true;a.preload='auto';AU[k]=a}return AU[k]}
-function applyVol(){const f=(priv?.55:1)*fade;for(const k in AU)try{AU[k].volume=Math.max(0,Math.min(1,VOL[k]*f))}catch(e){}}
+function applyVol(){const f=(priv?.55:1)*fade;for(const M of [AU,AU2])for(const k in M)try{M[k].volume=Math.max(0,Math.min(1,VOL[k]*f))}catch(e){}}
+/* 빈틈 없이 반복: 브라우저는 반복할 때마다 10ms쯤 소리가 비어서, 빗소리처럼 쉬지 않는 소리는 '뚝' 끊겨 들려요.
+   그래서 같은 소리를 플레이어 두 개가 이어달리기해요. 화면이 꺼져 있을 때는 원래 반복(loop)으로 계속 나와요. */
+/* 빗소리·기차 파일 끝에는 처음 0.25초가 한 번 더 붙어 있어요(서서히 작아짐). 파일 처음은 서서히 커져요. 다음 플레이어가 그 꼬리에 겹쳐 출발해요. */
+const RELAY=['rain','train'],AU2={},TAIL=.25,LEAD=.03;
+function au2(k){if(!AU2[k]){const a=new Audio();a.src=SND[k];a.loop=true;a.preload='auto';AU2[k]=a}return AU2[k]}
+function primeRelay(){for(const k of RELAY){const b=au2(k);if(b.dataset.ok)continue;b.muted=true;b.play().then(()=>{b.pause();b.currentTime=0;b.muted=false;b.dataset.ok='1'}).catch(()=>{b.muted=false})}}
+function handoff(k){
+ const a=AU[k],b=AU2[k];a._sched=false;a._warm=false;if(!a.paused)a.dataset.ok='1';
+ if(!soundOn||!wantL(k)||a.paused||!b||!b.dataset.ok||!b.paused)return;
+ b.loop=true;if(b.currentTime>.001)b.currentTime=0;a.loop=false;
+ b.play().then(()=>{
+  if(AU[k]!==a)return;AU[k]=b;AU2[k]=a;
+  const rest=()=>{if(AU[k]!==a){a.pause();a.currentTime=0;a.loop=true}};
+  a.addEventListener('ended',rest,{once:true});setTimeout(rest,(TAIL+.5)*1000);
+ }).catch(()=>{a.loop=true});
+}
+setInterval(()=>{
+ if(!soundOn||document.hidden)return;
+ for(const k of RELAY){const a=AU[k];if(!a||a.paused||a._sched||!AU2[k]||!wantL(k))continue;
+  const d=a.duration,rem=d-a.currentTime;
+  const at=rem-TAIL-LEAD,b=AU2[k];if(!isFinite(d)||d<=2)continue;
+  /* 1.2초 전에 다음 플레이어를 소리 없이 깨워 둠 (오래 쉬던 플레이어는 출발이 늦어서) */
+  if(at<1.2&&at>.35&&!a._warm&&b.paused){a._warm=true;b.muted=true;b.play().then(()=>{b.pause();if(b.currentTime>.001)b.currentTime=0;b.muted=false}).catch(()=>{b.muted=false})}
+  if(at<.3&&at>0){a._sched=true;setTimeout(()=>handoff(k),at*1000)}}
+},50);
 function soundUI(){
  const set=(ids,on,name)=>{for(const id of ids){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',String(on));b.title=on?`${name} 끄기`:`${name} 켜기`}};
  set(['soundBtn','pSound'],soundOn&&musicOn,'자장가');set(['trainBtn','pTrain'],soundOn&&trainOn,'기차 소리');
@@ -906,18 +931,18 @@ function unlockFx(){for(const k in FXS){if(!FX[k]){const a=new Audio();a.src=FXS
 function playFx(k,vol){const a=FX[k];if(!a||!soundOn)return;try{a.currentTime=0;a.volume=Math.min(1,vol*(priv?.55:1));a.play().catch(()=>{})}catch(e){}}
 function startSound(){
  if(!anyOn()){musicOn=true;savePref('kkum-music',true)}
- clearInterval(fadeIv);fade=1;unlockFx();const ps=[];
- for(const k of LAYERS){const a=au(k);if(wantL(k))ps.push(a.play());else if(!a.paused)a.pause()}
+ clearInterval(fadeIv);fade=1;unlockFx();primeRelay();const ps=[];
+ for(const k of LAYERS){const a=au(k);if(wantL(k))ps.push(a.play());else{if(!a.paused)a.pause();if(AU2[k]&&!AU2[k].paused)AU2[k].pause()}}
  applyVol();
  return Promise.allSettled(ps).then(rs=>{soundOn=rs.some(r=>r.status==='fulfilled');soundUI();if(soundOn){msKey='';mediaMeta()}msState()});
 }
 function syncSound(){
  if(!soundOn){if(anyOn())return startSound();soundUI();return Promise.resolve()}
  if(!anyOn()){hush();return Promise.resolve()}
- for(const k of LAYERS){const a=au(k);if(wantL(k)){if(a.paused)a.play().catch(()=>{})}else if(!a.paused)a.pause()}
+ for(const k of LAYERS){const a=au(k);if(wantL(k)){if(a.paused)a.play().catch(()=>{})}else{if(!a.paused)a.pause();if(AU2[k]&&!AU2[k].paused)AU2[k].pause()}}
  applyVol();soundUI();return Promise.resolve();
 }
-function stopSound(){soundOn=false;for(const k in AU)AU[k].pause();soundUI();msState()}
+function stopSound(){soundOn=false;for(const M of [AU,AU2])for(const k in M)M[k].pause();soundUI();msState()}
 let fadeIv=0;
 function fadeOutSound(sec){if(!soundOn)return;clearInterval(fadeIv);if(!VOLOK){stopSound();return}let v=1;fadeIv=setInterval(()=>{v-=.25/sec;fade=Math.max(0,v);applyVol();if(v<=0){clearInterval(fadeIv);stopSound();fade=1;applyVol()}},250)}
 /* 화면을 떠날 때: 배경 소리, 출발·도착 효과음, 줄어드는 중인 소리까지 모두 멈춤 */
