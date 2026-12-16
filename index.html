@@ -881,7 +881,7 @@ function unlockFx(){for(const k in FXS){if(!FX[k]){const a=new Audio();a.src=FXS
 function playFx(k,vol){const a=FX[k];if(!a||!soundOn)return;try{a.currentTime=0;a.volume=Math.min(1,vol*(priv?.55:1));a.play().catch(()=>{})}catch(e){}}
 function startSound(){
  if(!anyOn()){musicOn=true;savePref('kkum-music',true)}
- fade=1;unlockFx();const ps=[];
+ clearInterval(fadeIv);fade=1;unlockFx();const ps=[];
  for(const k of LAYERS){const a=au(k);if(wantL(k))ps.push(a.play());else if(!a.paused)a.pause()}
  applyVol();
  return Promise.allSettled(ps).then(rs=>{soundOn=rs.some(r=>r.status==='fulfilled');soundUI();if(soundOn){msKey='';mediaMeta()}msState()});
@@ -893,7 +893,10 @@ function syncSound(){
  applyVol();soundUI();return Promise.resolve();
 }
 function stopSound(){soundOn=false;for(const k in AU)AU[k].pause();soundUI();msState()}
-function fadeOutSound(sec){if(!soundOn)return;if(!VOLOK){stopSound();return}let v=1;const iv=setInterval(()=>{v-=.25/sec;fade=Math.max(0,v);applyVol();if(v<=0){clearInterval(iv);stopSound();fade=1;applyVol()}},250)}
+let fadeIv=0;
+function fadeOutSound(sec){if(!soundOn)return;clearInterval(fadeIv);if(!VOLOK){stopSound();return}let v=1;fadeIv=setInterval(()=>{v-=.25/sec;fade=Math.max(0,v);applyVol();if(v<=0){clearInterval(fadeIv);stopSound();fade=1;applyVol()}},250)}
+/* 화면을 떠날 때: 배경 소리, 출발·도착 효과음, 줄어드는 중인 소리까지 모두 멈춤 */
+function hush(){clearInterval(fadeIv);fade=1;for(const k in FX)try{FX[k].pause();FX[k].currentTime=0}catch(e){}if(soundOn)stopSound();applyVol()}
 /* 잠금 화면·알림창 재생 카드 */
 const MS='mediaSession' in navigator;let msKey='';
 function msState(){if(MS)try{navigator.mediaSession.playbackState=soundOn?'playing':'paused'}catch(e){}}
@@ -1293,7 +1296,7 @@ $('previewBtn').onclick=openArrive;
 
 $('backBtn').onclick=()=>{
  if(trip){keepLast(trip);try{localStorage.removeItem(KEY_())}catch(e){}}
- trip=null;LIVE.sent=null;if(soundOn)stopSound();quietReset();showLobby();trackMe();
+ trip=null;LIVE.sent=null;hush();quietReset();showLobby();trackMe();
 };
 /* 편지 효과음: 종이 바스락 소리를 그때그때 합성 */
 function paperBuf(kind,sr){
@@ -1335,7 +1338,7 @@ function testLabel(){const d=new Date(NOW());setText('testBtn',CLK.on?`테스트
 function testGo(k){
  if(k==='fast'){const v=NOW();CLK.on=true;CLK.v0=v;CLK.r0=Date.now();CLK.sp=CLK.sp>1?1:60;fastUI();toast(CLK.sp>1?'시간이 60배로 흘러요. 1초에 1분씩 지나가요.':'시간이 다시 보통으로 흘러요.');testLabel();return}
  try{localStorage.removeItem(KEY0+'-test');localStorage.removeItem('kkum-last-test')}catch(e){}
- trip=null;if(soundOn)stopSound();
+ trip=null;hush();
  if(k==='real'){phSnap=true;TFULL.on=false;TFEW.n=0;CLK.on=false;CLK.sp=1;fastUI();trip=load();quietReset();if(trip){enterCar();if(trainMin()>=ARRIVE){trip.arrived=true;openArrive()}}else showLobby();toast('실제 시간으로 돌아왔어요.');testLabel();return}
  const at={stamps:[15,0,0],few:[1,30,0],first:[15,0,0],full:[22,50,0],day:[15,0,0],plat:[22,20,0],depart:[22,59,40],ride:[1,30,0],arrive:[6,59,40],end:[7,20,0],mid:[1,30,0],late:[4,30,0]}[k],d=new Date(Date.now());d.setHours(at[0],at[1],at[2],0);
  CLK.on=true;CLK.sp=1;CLK.v0=d.getTime();CLK.r0=Date.now();fastUI();
@@ -1490,7 +1493,7 @@ else plShow();
 meLook();
 liveInit();
 setInterval(()=>{
- if(trip&&trip.sim&&!trip.simNight&&phase()!=='day'&&$('arrive').hidden){try{localStorage.removeItem(KEY_())}catch(e){}trip=null;if(soundOn)stopSound();quietReset();phSnap=true;showLobby();toast('진짜 열차가 승강장에 들어왔어요. 미리 타보기를 마치고 대합실로 왔어요.')}
+ if(trip&&trip.sim&&!trip.simNight&&phase()!=='day'&&$('arrive').hidden){try{localStorage.removeItem(KEY_())}catch(e){}trip=null;hush();quietReset();phSnap=true;showLobby();toast('진짜 열차가 승강장에 들어왔어요. 미리 타보기를 마치고 대합실로 왔어요.')}
  if(trip){const m=trainMin();if(prevM!==null&&prevM<0&&m>=0&&$('board').hidden)depart();prevM=m;tick()}
  if(!$('board').hidden)boardUI();
  if(TEST)testLabel();
