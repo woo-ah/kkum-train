@@ -108,6 +108,11 @@ body.free #tcap{display:none}
 .chip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .chip .on,.chip[aria-pressed=true] .off{display:none}.chip[aria-pressed=true] .on{display:block}
 .chip[aria-pressed=true]{color:var(--ink);background:rgba(232,239,227,.07);border-color:rgba(232,239,227,.26)}
+.blink{animation:blink 2.6s ease-in-out infinite}@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+.sunglow{animation:sunglow 4.5s ease-in-out infinite}@keyframes sunglow{0%,100%{opacity:.55}50%{opacity:1}}
+.spk{animation:spk 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.spk.s2{animation-delay:-1.1s}@keyframes spk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.flut{animation:flut 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:top left}@keyframes flut{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.blink,.sunglow,.spk,.flut{animation:none}.spk{opacity:.8}}
 .mini{flex-wrap:wrap}.mini .chip.ic{width:44px;padding:0;justify-content:center}
 @media(max-width:380px){.mini{gap:5px}.mini .chip{padding:6px 10px 6px 8px;gap:5px}.mini .chip.ic{width:40px;padding:0}}.chip[aria-expanded=true]{color:var(--ink);border-color:rgba(232,239,227,.26)}
 .vol{grid-column:1/-1;padding:12px 14px 14px;border:1px solid var(--line);border-radius:16px;background:rgba(232,239,227,.04)}
@@ -228,6 +233,7 @@ dt{color:#4f6a65}dd{margin:0;text-align:right;white-space:nowrap}
 .closet h3{margin:22px 0 4px;font:400 16px/1.4 'Gowun Batang',serif;color:var(--moon);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .closet h3 span{font:13.5px 'Gowun Dodum',sans-serif;color:var(--dim)}
 .cnote{margin:0 0 14px;font-size:13px;line-height:1.55;color:var(--dim)}
+.ckeep{margin-top:-6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px}
 .inks{display:flex;flex-wrap:wrap;gap:4px 12px;margin:-6px 0 14px;font-size:12px;color:var(--dim)}
 .inks i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .sbook{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
@@ -304,6 +310,7 @@ body.private .tbtn{display:none}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="capClip"><path d="M50 64c4-20 32-28 50-14 6 5 10 12 12 20-6-4-12-6-18-6-14-6-30-6-44 0z"/></clipPath><linearGradient id="gDusk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eba57a"/><stop offset=".55" stop-color="#cf7f92"/><stop offset="1" stop-color="#7f6caa"/></linearGradient><linearGradient id="gSun" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f4c66c"/><stop offset="1" stop-color="#ea8a5a"/></linearGradient><radialGradient id="gGlow"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".6"/><stop offset=".6" stop-color="#ffd9a0" stop-opacity=".18"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs></svg>
 <div class="dim" aria-hidden="true"></div>
 <div class="pbg" aria-hidden="true"></div>
 <main class="car">
@@ -534,7 +541,8 @@ body.private .tbtn{display:none}
   <div class="chead"><h2 id="clTitle">내 구름</h2><button class="cx" id="clClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="cprev"><svg viewBox="-48 -66 96 76" aria-hidden="true"><g id="clPrevG"></g></svg><div><p class="cname" id="clName">졸린 별빛</p><button class="mlink" id="clRename">다른 이름 받기</button></div></div>
   <h3>노선 스탬프 <span id="clCount">0/9</span></h3>
-  <p class="cnote">정동진에 도착할 때마다 다음 역 스탬프가 찍혀요. 모자 여섯 개와 소품 다섯 개는 처음부터 쓸 수 있고, 역마다 모자나 소품이 하나씩 더 열려요. 잉크 색은 그날 잠든 시각에 따라 달라요.</p>
+  <p class="cnote">정동진에 도착할 때마다 다음 역 스탬프가 찍혀요. 모자 여섯 개와 소품 다섯 개는 처음부터 쓸 수 있어요. 역마다 그 역에서만 얻는 무늬 모자나 반짝이는 소품이 열리고, 정동진까지 다 모으면 승강장에서 이름 옆에 해가 떠요. 잉크 색은 그날 잠든 시각에 따라 달라요.</p>
+  <p class="cnote ckeep">스탬프와 꾸미기는 지금 쓰는 브라우저에만 저장돼요. 방문 기록이나 사이트 데이터를 지우면 사라지고, 아이폰 사파리는 일주일 넘게 안 들어오면 지워질 수 있어요. 다른 브라우저나 카카오톡 안에서 열면 스탬프가 따로 모여요.</p>
   <p class="inks"><span><i style="background:#b8862f"></i>자정 전</span><span><i style="background:#c46a55"></i>새벽 1시 반 전</span><span><i style="background:#56709a"></i>그 뒤</span><span><i style="background:#8a9a96"></i>기록 없음</span></p>
   <ol class="sbook" id="sbook"></ol>
   <h3>모자</h3><div class="sw" id="capList"></div>
@@ -933,32 +941,37 @@ const wantL=k=>k==='music'?musicOn:k==='rain'?rainOn:trainOn;
 const anyOn=()=>musicOn||rainOn||trainOn;
 function au(k){if(!AU[k]){const a=new Audio();a.src=srcOf(k);a.loop=true;a.preload='auto';AU[k]=a}return AU[k]}
 function applyVol(){const f=(priv?.55:1)*fade;for(const M of [AU,AU2])for(const k in M)try{M[k].volume=Math.max(0,Math.min(1,VOL[k]*f))}catch(e){}}
-/* 빈틈 없이 반복: 브라우저는 반복할 때마다 10ms쯤 소리가 비어서, 빗소리처럼 쉬지 않는 소리는 '뚝' 끊겨 들려요.
-   그래서 같은 소리를 플레이어 두 개가 이어달리기해요. 화면이 꺼져 있을 때는 원래 반복(loop)으로 계속 나와요. */
-/* 빗소리·기차 파일 끝에는 처음 0.25초가 한 번 더 붙어 있어요(서서히 작아짐). 파일 처음은 서서히 커져요. 다음 플레이어가 그 꼬리에 겹쳐 출발해요. */
-const RELAY=['rain','train'],AU2={},TAIL=.25,LEAD=.03;
+/* 빈틈 없이 반복: 브라우저는 반복할 때마다 10ms쯤 소리가 비어서, 빗소리처럼 쉬지 않는 소리는 '틱' 하고 비어 들려요.
+   그래서 같은 소리를 플레이어 두 개가 이어달리기해요.
+   빗소리·기차 파일 끝에는 처음 0.5초가 크기 그대로 한 번 더 붙어 있어요(본체 끝은 처음으로 자연스럽게 이어짐).
+   다음 플레이어가 꼬리 시작쯤 처음부터 출발하면, 앞 플레이어는 그 순간 멈춰요. 둘이 같은 소리를 내는 구간이라 이음새가 안 들려요.
+   다음 플레이어 출발이 늦거나 화면이 꺼져 자바스크립트가 멈추면, 앞 플레이어가 혼자 반복(loop)해요. 이때도 소리는 꺼지지 않아요(끝 8ms만 살짝). */
+const RELAY=['rain','train'],AU2={},TAIL=.5,LEAD=.04;
 function au2(k){if(!AU2[k]){const a=new Audio();a.src=srcOf(k);a.loop=true;a.preload='auto';AU2[k]=a}return AU2[k]}
 function primeRelay(){for(const k of RELAY){const b=au2(k);if(b.dataset.ok)continue;b.muted=true;b.play().then(()=>{b.pause();b.currentTime=0;b.muted=false;b.dataset.ok='1'}).catch(()=>{b.muted=false})}}
 function handoff(k){
  const a=AU[k],b=AU2[k];a._sched=false;a._warm=false;if(!a.paused)a.dataset.ok='1';
- if(a.duration-a.currentTime>TAIL+LEAD+.2)return; /* 그사이 크기를 바꿔 위치가 달라졌으면 다음 차례에 */
- if(!soundOn||!wantL(k)||a.paused||!b||!b.dataset.ok||!b.paused)return;
- b.loop=true;if(b.currentTime>.001)b.currentTime=0;a.loop=false;
+ if(a.duration-a.currentTime>TAIL+LEAD+.35)return; /* 그사이 크기를 바꿨거나 이미 혼자 처음으로 돌아갔으면 다음 차례에 */
+ if(!soundOn||!wantL(k)||a.paused||!b||!b.dataset.ok||!b.paused||SWAP[k])return;
+ b.loop=true;b.muted=false;if(b.currentTime>.001)b.currentTime=0;a.loop=true;
  b.play().then(()=>{
-  if(AU[k]!==a)return;AU[k]=b;AU2[k]=a;
-  const rest=()=>{if(AU[k]!==a){a.pause();a.currentTime=0;a.loop=true}};
-  a.addEventListener('ended',rest,{once:true});setTimeout(rest,(TAIL+.5)*1000);
- }).catch(()=>{a.loop=true});
+  if(AU[k]!==a||!soundOn||!wantL(k)||a.paused){if(AU[k]!==b)b.pause();return}
+  a.pause();AU[k]=b;AU2[k]=a;
+  setTimeout(()=>{if(AU[k]!==a&&a.paused)try{a.currentTime=0}catch(e){}},400);
+ }).catch(()=>{}); /* 못 떠나면 앞 플레이어가 혼자 계속 반복 */
 }
 setInterval(()=>{
- if(!soundOn||document.hidden)return;
- for(const k of RELAY){const a=AU[k],b=AU2[k];if(a&&wantL(k)&&!SWAP[k]&&a.paused&&(!b||b.paused)&&a.dataset.ok)a.play().catch(()=>{})}
- for(const k of RELAY){const a=AU[k];if(!a||a.paused||a._sched||!AU2[k]||!wantL(k))continue;
+ if(!soundOn)return;
+ /* 둘 다 멈췄으면 다시 틀기: 화면이 보일 때만 (잠금화면에서 일부러 멈춘 건 그대로 둠) */
+ if(!document.hidden)for(const k of RELAY){const a=AU[k],b=AU2[k];if(a&&wantL(k)&&!SWAP[k]&&a.paused&&(!b||b.paused)&&a.dataset.ok)a.play().catch(()=>{})}
+ /* 이어달리기는 화면이 꺼져도 계속 (자바스크립트가 멈추는 폰에서는 혼자 반복으로 넘어감) */
+ for(const k of RELAY){const a=AU[k];if(!a||a.paused||a._sched||!AU2[k]||!wantL(k)||SWAP[k])continue;
   const d=a.duration,rem=d-a.currentTime;
   const at=rem-TAIL-LEAD,b=AU2[k];if(!isFinite(d)||d<=2)continue;
+  if(!b.paused&&b.muted&&!a._warm){b.pause();b.muted=false} /* 깨우다 멈춘 채 남은 플레이어 정리 */
   /* 1.2초 전에 다음 플레이어를 소리 없이 깨워 둠 (오래 쉬던 플레이어는 출발이 늦어서) */
   if(at<1.2&&at>.35&&!a._warm&&b.paused){a._warm=true;b.muted=true;b.play().then(()=>{b.pause();if(b.currentTime>.001)b.currentTime=0;b.muted=false}).catch(()=>{b.muted=false})}
-  if(at<.3&&at>0){a._sched=true;setTimeout(()=>handoff(k),at*1000)}}
+  if(at<.3&&at>-TAIL*.6){a._sched=true;setTimeout(()=>handoff(k),Math.max(0,at)*1000)}}
 },50);
 function soundUI(){
  const set=(ids,on,name)=>{for(const id of ids){const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',String(on));b.title=on?`${name} 끄기`:`${name} 켜기`}};
@@ -1150,7 +1163,7 @@ function agBubble(a,on){
 function mkAg(o){
  const a=Object.assign({x:0,y:Y1,tx:null,ty:null,face:1,role:'idle',still:0,spd:58,op:1,fo:null,q:null,bubUntil:0,me:false,name:pick(NA)+' '+pick(NN),cap:pick(CAPS),acc:randAcc()},o);
  const g=document.createElementNS(SVGNS,'g');g.setAttribute('class','ag'+(a.me?' me':''));
- g.innerHTML=(a.me?'<ellipse class="ring" cx="0" cy="1" rx="25" ry="6.5"/>':'')+`<g class="bd" style="color:${a.cap}">${agBody(a.acc)}</g>`;
+ g.innerHTML=(a.me?'<ellipse class="ring" cx="0" cy="1" rx="25" ry="6.5"/>':'')+`<g class="bd" style="color:${a.cap}">${agBody(a.acc,a.capId)}</g>`;
  a.el=g;a.bd=g.querySelector('.bd');$('crowd').appendChild(g);PL.ag.push(a);if(a.me)agBubble(a,true);agDraw(a,0);return a;
 }
 function agKill(a){a.el.remove();PL.ag=PL.ag.filter(b=>b!==a);if(PL.me===a)PL.me=null;for(const b of PL.ag)if(b.fo===a){b.fo=null;b.role='idle'}}
@@ -1191,7 +1204,7 @@ function plMode(){
 }
 function plShow(){
  if(!$('crowd'))return;plResize();plMode();
- if(!trip&&!PL.me){const l=getLook();PL.me=mkAg({me:true,name:myNick(),cap:capColor(l.cap),acc:l.acc,x:DOOR-140,y:Y1-6,spd:130});trackMe()}
+ if(!trip&&!PL.me){const l=getLook();PL.me=mkAg({me:true,name:myNick()+(getStamps().length>=NST?' ☀':''),cap:capColor(l.cap),capId:l.cap,acc:l.acc,x:DOOR-140,y:Y1-6,spd:130});trackMe()}
  meLook();
  if(trip&&PL.me)agKill(PL.me);
  if(PL.me)PL.me.el.setAttribute('opacity','1');
@@ -1278,7 +1291,7 @@ function plTap(e){
  };
 }
 /* ---------- 노선 스탬프와 구름 꾸미기 (폰에 저장, 서버 없음) ---------- */
-const ITEMS=[{st:0,id:'star',kind:'acc',name:'별 핀'},{st:1,id:'river',kind:'cap',name:'강물빛 모자',c:'#7d97b0'},{st:2,id:'scarf',kind:'acc',name:'목도리'},{st:3,id:'dusk',kind:'cap',name:'노을빛 모자',c:'#c98f7d'},{st:4,id:'muff',kind:'acc',name:'귀마개'},{st:5,id:'pillow',kind:'acc',name:'작은 베개'},{st:6,id:'sea',kind:'cap',name:'바다빛 모자',c:'#4d8399'},{st:7,id:'light',kind:'cap',name:'등대빛 모자',c:'#9488b0'},{st:8,id:'sun',kind:'cap',name:'해돋이 모자',c:'#d99a52'}];
+const ITEMS=[{st:0,id:'star',kind:'acc',name:'별 핀'},{st:1,id:'river',kind:'cap',name:'강물빛 모자',c:'#7d97b0',sw:'repeating-linear-gradient(0deg,#7d97b0 0 3px,#b9cadb 3px 5px)'},{st:2,id:'scarf',kind:'acc',name:'목도리'},{st:3,id:'dusk',kind:'cap',name:'노을빛 모자',c:'#c98f7d',sw:'linear-gradient(90deg,#eba57a,#cf7f92,#7f6caa)'},{st:4,id:'muff',kind:'acc',name:'귀마개'},{st:5,id:'pillow',kind:'acc',name:'작은 베개'},{st:6,id:'sea',kind:'cap',name:'바다빛 모자',c:'#4d8399',sw:'linear-gradient(#4d8399 52%,#eaf4f2 52% 62%,#2f6a80 62%)'},{st:7,id:'light',kind:'cap',name:'등대빛 모자',c:'#c85a52',sw:'repeating-linear-gradient(135deg,#c85a52 0 4px,#f1eee6 4px 8px)'},{st:8,id:'sun',kind:'cap',name:'해돋이 모자',c:'#d99a52',sw:'radial-gradient(circle at 50% 80%,#fff1c4 0 18%,#f4c66c 30%,#ea8a5a)'}];
 const CAP0={id:'forest',name:'숲빛 모자',c:'#5f8a82'},NST=STATIONS.length;
 /* 스탬프 없이 처음부터 쓸 수 있는 것 */
 const FREE=[CAP0,{id:'berry',kind:'cap',name:'딸기우유 모자',c:'#dc9aa2'},{id:'lemon',kind:'cap',name:'레몬 모자',c:'#dcc06f'},{id:'night',kind:'cap',name:'밤하늘 모자',c:'#4a5a86'},{id:'mint',kind:'cap',name:'민트 모자',c:'#8cc4b0'},{id:'cocoa',kind:'cap',name:'코코아 모자',c:'#8b6b5a'},{id:'bow',kind:'acc',name:'리본'},{id:'glasses',kind:'acc',name:'동그란 안경'},{id:'flower',kind:'acc',name:'꽃 핀'},{id:'heart',kind:'acc',name:'하트 배지'},{id:'blanket',kind:'acc',name:'줄무늬 담요'}];
@@ -1309,8 +1322,8 @@ function showNewStamp(t){
 }
 /* 구름 소품: 구름 기준 좌표, 모자 끝이 오른쪽 */
 const ACC={
- scarf:'<path d="M-16 -18q16 7 32 0v5q-16 7-32 0z" fill="#c46a55"/><path d="M7 -14l3 11h5l-2-12z" fill="#b15c48"/>',
- star:'<path d="M-3 -48.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8-3.4-1.9-3.4 1.9.7-3.8-2.8-2.6 3.8-.5z" fill="#f2d38a" stroke="#b8862f" stroke-width=".7"/>',
+ scarf:'<path d="M-16 -18q16 7 32 0v5q-16 7-32 0z" fill="#c46a55"/><path class="flut" d="M7 -14l3 11h5l-2-12z" fill="#b15c48"/><path d="M8.5 -8h5M9.3 -5.5h5" stroke="#e6a08a" stroke-width=".9"/>',
+ star:'<path d="M-3 -48.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8-3.4-1.9-3.4 1.9.7-3.8-2.8-2.6 3.8-.5z" fill="#f2d38a" stroke="#b8862f" stroke-width=".7"/><g fill="#fff3c4"><path class="spk" d="M-12 -53l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/><path class="spk s2" d="M5 -56l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></g>',
  muff:'<path d="M-18.5 -34q0-21 18.5-22 18.5 1 18.5 22" fill="none" stroke="#4f6a65" stroke-width="2.6"/><circle cx="-18.5" cy="-32" r="6" fill="#e2bfcd"/><circle cx="18.5" cy="-32" r="6" fill="#e2bfcd"/>',
  blanket:'<path d="M-24 -12q24 6 48 0v6q-2 4-8 4h-32q-6 0-8-4z" fill="#8ea4c8"/><path d="M-16 -10.4v8M-8 -9.3v7.3M0 -9v7M8 -9.3v7.3M16 -10.4v8" stroke="#b3c4de" stroke-width="1.5"/>',
  glasses:'<g fill="none" stroke="#33433f" stroke-width="1.1"><circle cx="-5.8" cy="-30.6" r="4.2"/><circle cx="5.8" cy="-30.6" r="4.2"/><path d="M-1.6 -31.2q1.6-1 3.2 0"/></g>',
@@ -1320,23 +1333,34 @@ const ACC={
  pillow:'<rect x="-37" y="-23" width="18" height="14" rx="5" fill="#f4ead9" stroke="#c9b9a0"/><path d="M-34 -16h12" stroke="#c9b9a0" stroke-dasharray="2 2"/>'
 };
 const ACC_ORDER=['blanket','scarf','bow','heart','pillow','muff','glasses','flower','star'];
-const agBody=acc=>`<use href="#cl"/>${ACC_ORDER.filter(k=>(acc||[]).includes(k)).map(k=>ACC[k]).join('')}<circle class="hand" cx="23" cy="-12" r="5.2" fill="currentColor" stroke="rgba(11,29,32,.35)" stroke-width="1"/><path class="wl" d="M43 -51q4 4 0 9M48 -55q6 7 0 16" fill="none" stroke="#f2b59c" stroke-width="2.2" stroke-linecap="round"/>`;
+/* 역 보상 모자는 그 역만의 무늬와 빛이 있어요 (모자 그림과 같은 좌표에서 모자 모양으로 잘라 그림) */
+const CAPD={
+ river:'<g clip-path="url(#capClip)" fill="none" stroke="#e3edf5" stroke-width="2.2" stroke-linecap="round" opacity=".8"><path d="M44 60q5-3.5 10 0t10 0t10 0t10 0t10 0t10 0"/><path d="M50 51q5-3.5 10 0t10 0t10 0t10 0t10 0"/></g>',
+ sea:'<g clip-path="url(#capClip)"><path d="M42 62q6-6 12 0t12 0t12 0t12 0t12 0t12 0v12H42z" fill="#2f6a80"/><path d="M42 61q6-5 12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="#eaf4f2" stroke-width="2" stroke-linecap="round"/><g fill="#eaf4f2"><circle cx="60" cy="53" r="1.6"/><circle cx="74" cy="48" r="1.3"/><circle cx="90" cy="52" r="1.6"/></g></g>',
+ light:'<g clip-path="url(#capClip)" fill="#f1eee6"><path d="M58 38h10l-14 40H44z"/><path d="M82 38h10l-14 40H68z"/><path d="M106 46h10l-14 40H92z"/></g><circle class="blink" cx="114" cy="74" r="7.5" fill="#ffd77a"/>',
+ dusk:'<path d="M50 64c4-20 32-28 50-14 6 5 10 12 12 20-6-4-12-6-18-6-14-6-30-6-44 0z" fill="url(#gDusk)"/>',
+ sun:'<path d="M50 64c4-20 32-28 50-14 6 5 10 12 12 20-6-4-12-6-18-6-14-6-30-6-44 0z" fill="url(#gSun)"/><g clip-path="url(#capClip)" stroke="#fff3d6" stroke-width="1.8" stroke-linecap="round" opacity=".75"><path d="M64 66l-5-9M76 64v-11M88 66l5-9"/></g><circle cx="114" cy="74" r="7" fill="#ffe6a8"/>'
+};
+const capDeco=id=>CAPD[id]?`<g transform="translate(0,-32) scale(.72) translate(-74,-72)">${CAPD[id]}</g>`:'';
+const capBack=id=>id==='sun'?'<circle class="sunglow" cx="0" cy="-26" r="42" fill="url(#gGlow)"/>':'';
+const agBody=(acc,cap)=>`${capBack(cap)}<use href="#cl"/>${capDeco(cap)}${ACC_ORDER.filter(k=>(acc||[]).includes(k)).map(k=>ACC[k]).join('')}<circle class="hand" cx="23" cy="-12" r="5.2" fill="currentColor" stroke="rgba(11,29,32,.35)" stroke-width="1"/><path class="wl" d="M43 -51q4 4 0 9M48 -55q6 7 0 16" fill="none" stroke="#f2b59c" stroke-width="2.2" stroke-linecap="round"/>`;
 const randAcc=()=>Object.keys(ACC).filter(()=>Math.random()<.22);
 function meLook(){
  const l=getLook(),c=capColor(l.cap),bc=$('bCap');if(bc)bc.setAttribute('fill',c);
- const me=PL.me;if(me){me.cap=c;me.acc=l.acc;me.bd.setAttribute('style','color:'+c);me.bd.innerHTML=agBody(l.acc)}
+ const me=PL.me;if(me){me.cap=c;me.acc=l.acc;me.bd.setAttribute('style','color:'+c);me.bd.innerHTML=agBody(l.acc,l.cap);
+  const nm=myNick()+(getStamps().length>=NST?' ☀':'');if(me.name!==nm){me.name=nm;const nb=me.el.querySelector('.nb');if(nb)nb.remove();agBubble(me,true)}}
  {const u=document.querySelector('#closetBtn use');if(u)u.style.color=c}
  const n=getStamps().length;setText('closetTxt',`내 구름 꾸미기 · 스탬프 ${n>=NST&&n%NST===0?NST:n%NST}/${NST}`);
 }
 function renderCloset(){
  const S=getStamps(),n=S.length,lap=n?Math.floor((n-1)/NST):0,l=getLook();
- $('clPrevG').setAttribute('style','color:'+capColor(l.cap));$('clPrevG').innerHTML=agBody(l.acc);
+ $('clPrevG').setAttribute('style','color:'+capColor(l.cap));$('clPrevG').innerHTML=agBody(l.acc,l.cap);
  setText('clName',myNick());
  const shown=S.slice(lap*NST,lap*NST+NST);
  setText('clCount',`${lap?`${lap+1}번째 여행, `:''}${shown.length}/${NST}`);
  $('sbook').innerHTML=STATIONS.map(([name],k)=>{const rec=shown[k],it=ITEMS[k],next=!rec&&k===shown.length;
   return `<li>${smk(name,rec,next?'next':'')}<span>${rec?(lap?'':it.name+' 열림'):next?'다음 밤':`${it.name}`}</span></li>`}).join('');
- const capBtn=it=>{const ok=isOpen(it.id,n);return `<button data-cap="${it.id}" aria-pressed="${l.cap===it.id}" ${ok?'':'disabled'}><i style="background:${it.c}"></i>${it.name}${ok?'':`<span class="lock">${STATIONS[it.st][0]} 스탬프</span>`}</button>`};
+ const capBtn=it=>{const ok=isOpen(it.id,n);return `<button data-cap="${it.id}" aria-pressed="${l.cap===it.id}" ${ok?'':'disabled'}><i style="background:${it.sw||it.c}"></i>${it.name}${ok?'':`<span class="lock">${STATIONS[it.st][0]} 스탬프</span>`}</button>`};
  $('capList').innerHTML=[...FREE.filter(i=>i.id==='forest'||i.kind==='cap'),...ITEMS.filter(i=>i.kind==='cap')].map(capBtn).join('');
  $('accList').innerHTML=[...FREE.filter(i=>i.kind==='acc'),...ITEMS.filter(i=>i.kind==='acc')].map(it=>{const ok=isOpen(it.id,n);return `<button data-acc="${it.id}" aria-pressed="${l.acc.includes(it.id)}" ${ok?'':'disabled'}>${it.name}${ok?'':`<span class="lock">${STATIONS[it.st][0]} 스탬프</span>`}</button>`}).join('');
 }
@@ -1533,7 +1557,7 @@ function liveSend(ev,payload){if(LIVE.ch&&LIVE.joined&&liveOn())try{LIVE.ch.send
 function liveState(st){if(LIVE.sb)try{LIVE.sb.rpc('set_state',{p_state:st}).then(()=>{},()=>{})}catch(e){}}
 let trkT=0;
 function trackMe(){if(!LIVE.ch||!LIVE.joined)return;clearTimeout(trkT);trkT=setTimeout(()=>{const l=getLook(),me=PL.me;
- try{LIVE.ch.track({nick:myNick(),cap:l.cap,acc:l.acc,w:trip?(trip.sim?'demo':'car'):'lobby',x:me?Math.round(me.tx??me.x):null,y:me?Math.round(me.ty??me.y):null}).catch(()=>{})}catch(e){}},250)}
+ try{LIVE.ch.track({nick:myNick(),sun:getStamps().length>=NST?1:0,cap:l.cap,acc:l.acc,w:trip?(trip.sim?'demo':'car'):'lobby',x:me?Math.round(me.tx??me.x):null,y:me?Math.round(me.ty??me.y):null}).catch(()=>{})}catch(e){}},250)}
 function liveLook(){trackMe();if(trip&&trip.live&&liveOn())try{LIVE.sb.rpc('set_look',{p_look:getLook()}).then(()=>{},()=>{})}catch(e){}}
 function liveLamp(){
  if(!trip||!trip.live||trip.arrived||!liveOn())return;const off=trip.lampOffAt!=null;if(LIVE.sent===off)return;LIVE.sent=off;
@@ -1563,6 +1587,7 @@ async function liveRefresh(first){
 }
 function gotKnock(p){if(p&&trip&&trip.live&&!trip.free&&!priv&&p.n===trip.night&&p.c===trip.car&&p.to===seatNo(trip)&&$('board').hidden)toast(`${+p.fr||'옆'}번 침대 승객이 잘 자요 인사를 보냈어요.`)}
 function gotLamp(p){if(!p||p.n!==LIVE.night)return;const r=LIVE.bySeat.get(+p.s);if(r){r.asleep_at=p.off?'now':null;if(trip&&!trip.sim)renderBerths()}}
+const capOK=c=>typeof c==='string'&&c in CAPD?c:'';
 const ACCOK=a=>Array.isArray(a)?a.filter(k=>typeof k==='string'&&k in ACC).slice(0,9):[];
 function mkNpc(){PL.npc=mkAg({name:'역무원 구름',cap:'#2f4858',acc:['star'],x:DOOR+96,y:Y0+6,face:-1,npc:true,role:'staff'})}
 function peersSync(force){
@@ -1571,11 +1596,11 @@ function peersSync(force){
   if(k===LIVE.uid)continue;const m=(st[k]||[])[0];if(!m)continue;let a=PL.peers.get(k);
   if(m.w!=='lobby'){if(a||!LIVE.wseen.has(k))liveSoon();LIVE.wseen.add(k);if(a){if(boardV&&phase()==='platform'&&a.role!=='board'&&a.role!=='enter'){a.role='board';a.spd=110;agGo(a,DOOR+(Math.random()-.5)*16,Y0)}else if(a.role!=='board'&&a.role!=='enter')agKill(a);PL.peers.delete(k)}continue}
   seen.add(k);const x=+m.x,y=+m.y,hasXY=m.x!=null&&isFinite(x)&&isFinite(y);
-  if(!a){a=mkAg({name:String(m.nick||'구름').slice(0,12),cap:capColor(m.cap),acc:ACCOK(m.acc),peer:k});
+  if(!a){a=mkAg({name:String(m.nick||'구름').slice(0,12)+(m.sun?' ☀':''),cap:capColor(m.cap),capId:capOK(m.cap),acc:ACCOK(m.acc),peer:k});
    const [sx,sy]=hasXY?[x,y]:spot();
    if(!force&&LIVE.synced){a.x=pc(sx<600?PL.vis.l-50:PL.vis.r+50,-195,1395);a.y=pc(sy,Y0,Y1);agGo(a,sx,sy)}else{a.x=pc(sx,-185,1385);a.y=pc(sy,Y0,Y1);a.face=Math.random()<.5?1:-1}
    a.lk=JSON.stringify([m.cap,a.acc]);PL.peers.set(k,a)}
-  else{const lk=JSON.stringify([m.cap,ACCOK(m.acc)]);if(a.lk!==lk){a.lk=lk;a.bd.style.color=capColor(m.cap);a.bd.innerHTML=agBody(ACCOK(m.acc))}}
+  else{const lk=JSON.stringify([m.cap,ACCOK(m.acc)]);if(a.lk!==lk){a.lk=lk;a.bd.style.color=capColor(m.cap);a.bd.innerHTML=agBody(ACCOK(m.acc),capOK(m.cap))}}
  }
  for(const [k,a] of PL.peers)if(!seen.has(k)){agKill(a);PL.peers.delete(k)}
  LIVE.synced=true;if(boardV)boardUI();
