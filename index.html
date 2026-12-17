@@ -129,6 +129,7 @@ button.primary:hover{background:#f5c4ae}
 :focus-visible{outline:2px solid var(--moon);outline-offset:3px}
 .tip{margin:12px 0 0;font-size:13px;color:var(--dim)}
 .leave{margin-top:16px;min-height:44px;font-size:14px;background:transparent;color:var(--dim);border-color:var(--line)}
+.cancel{margin-top:10px;width:100%;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
 .leavebox{z-index:55}.lvcard{width:min(340px,100%);padding:22px 20px 18px;border-radius:20px;background:#17302f;border:1px solid var(--line);color:var(--ink);box-shadow:0 12px 36px rgba(0,0,0,.35)}
 .lvt{margin:0 0 8px;font-size:18px}.lvd{margin:0 0 18px;font-size:14px;line-height:1.6;color:var(--dim)}.lvb{display:grid;gap:8px}
 footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
@@ -537,6 +538,7 @@ body.private .tbtn{display:none}
   <p class="dcount" id="dCount" aria-live="polite">출발까지</p>
   <p class="waiting" id="dWait"></p>
   <button class="primary" id="boardBtn">탑승하기</button>
+  <button class="leave cancel" id="cancelBtn" hidden>오늘은 안 탈래요</button>
   <p class="hint" id="hint"></p>
   <p class="hint" id="tzNote" hidden></p>
   <div class="mtk" aria-label="승차권"><div><b id="mSeat">침대는 탈 때 정해져요</b><span id="tDate">오늘 밤</span></div><div class="r"><b id="mFrom">23:00 출발</b><span>07:00 정동진 도착</span></div></div>
@@ -1154,6 +1156,7 @@ function boardUI(){
  const full=ph!=='day'&&seatsLeft()<=0&&!(ph==='night'&&r>=CUTOFF);
  setText('mSeat',trip?seatName(trip):full?'자유석':ph==='day'?'침대는 탈 때 정해져요':'빈 침대 자동 배정');
  if(trip)setText('boardBtn','내 자리로 돌아가기');
+ $('cancelBtn').hidden=!(OUT&&trip&&ph==='platform');
  let last=null;try{last=JSON.parse(localStorage.getItem(LAST_())||'null')}catch(e){}
  const ln=$('lastNight');
  if(last&&NOW()-last.at<20*36e5&&ph!=='night'){ln.hidden=false;setText('lastNight',(last.sleepAt!=null?`어젯밤에는 ${fmt(last.sleepAt)}에 잠들어서 아침 7시에 정동진에 도착했어요.`:'어젯밤 열차는 아침 7시에 정동진에 도착했어요.')+(last.st!=null&&!last.seen?` 자는 사이에 도착해서 ${STATIONS[last.st][0]} 스탬프를 대신 찍어 뒀어요.`:''))}else ln.hidden=true;
@@ -1477,6 +1480,13 @@ function openLeave(){
  setText('lvDesc','지금 내리면 정동진에 도착하지 않아서 오늘 밤 역 스탬프를 받을 수 없어요. '+(again?(trip.live&&!trip.free?'새벽 4시 전에 다시 타면 같은 침대로 돌아가고, 아침에 도착하면 스탬프도 받아요.':'새벽 4시 전에는 다시 탈 수 있고, 아침에 도착하면 스탬프도 받아요.'):'중간 탑승은 새벽 4시에 마감돼서 오늘은 다시 탈 수 없어요.'));
  $('leaveBox').hidden=false;$('lvStay').focus();
 }
+$('cancelBtn').onclick=()=>{
+ if(!trip||!OUT)return;const live=trip.live&&!trip.sim;
+ try{localStorage.removeItem(KEY_())}catch(e){}
+ trip=null;OUT=false;LIVE.sent=null;boardUI();trackMe();
+ if(live&&LIVE.sb)liveLeave().then(()=>{if(!$('board').hidden)boardUI()});
+ toast('침대를 반납했어요. 마음이 바뀌면 출발 전까지 다시 탈 수 있어요.');$('boardBtn').focus({preventScroll:true});
+};
 const closeLeave=()=>{$('leaveBox').hidden=true;$('leaveBtn').focus({preventScroll:true})};
 $('leaveBtn').onclick=()=>{if(!trip)return;if(trip.sim){getOff();toast('미리 타보기를 마쳤어요.');return}if(trainMin()<0){stepOut();return}openLeave()};
 $('lvStay').onclick=closeLeave;
@@ -1623,6 +1633,7 @@ async function liveResync(){
   save();LIVE.sent=null;await liveRefresh();applyMode();renderBerths();liveLamp();
  }catch(e){liveLamp()}
 }
+async function liveLeave(){try{const r=await withTO(LIVE.sb.rpc('leave'),7000);if(r.error)throw r.error}catch(e){}try{await liveRefresh()}catch(e){}}
 async function liveRefresh(first){
  const sb=LIVE.sb;if(!sb)return;
  try{
