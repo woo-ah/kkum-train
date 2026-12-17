@@ -1093,7 +1093,8 @@ function tick(){
 }
 function applyLamp(){liveLamp();const off=!!(trip&&trip.lampOffAt!=null);document.body.classList.toggle('lights-off',off);for(const id of ['lampBtn','pLamp']){$(id).textContent=off?'독서등 켜기':'독서등 끄기';$(id).setAttribute('aria-pressed',String(off))}}
 function rainUI(){document.body.classList.toggle('wet',rainOn);for(const id of ['rainBtn','pRain']){$(id).setAttribute('aria-pressed',String(rainOn));$(id).title=rainOn?'비 그치기':'비 내리기'}}
-function toggleRain(){rainOn=!rainOn;try{localStorage.setItem('kkum-rain',rainOn?'on':'off')}catch(e){}rainUI();
+function toggleRain(){if(trip&&!soundOn&&rainOn){startSound().then(()=>{if(!soundOn)needTap()});toast('소리를 다시 켰어요.');return}
+ rainOn=!rainOn;try{localStorage.setItem('kkum-rain',rainOn?'on':'off')}catch(e){}rainUI();
  if(soundOn||rainOn&&trip)syncSound();
  toast(rainOn?'창밖에 비가 내리기 시작해요.':soundOn&&anyOn()?'비가 그쳤어요.':'비가 그쳤어요. 이제 조용해요.')}
 function markSleep(m){if(trip.sleepAt==null){trip.sleepAt=m;trip.lampAtSleep=trip.lampOffAt}}
@@ -1689,7 +1690,7 @@ if(trip&&trip.hiddenAt)settleHidden();
 dates();boardUI();renderRoute(trip?trainMin():realMin()??0);applyMode();
 if(trip)prevM=trainMin();
 if(trip&&trainMin()>=ARRIVE){$('board').hidden=true;applyLamp();trip.arrived=true;save();tick();openArrive()}
-else if(trip)enterCar();
+else if(trip){enterCar();if(anyOn()){readPrefs();rainUI();startSound().then(()=>{if(!soundOn)needTap()})}}
 else plShow();
 meLook();
 liveInit();
