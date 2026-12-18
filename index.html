@@ -593,7 +593,7 @@ body.private .tbtn{display:none}
 {
 const $=id=>document.getElementById(id);
 /* 출시할 때는 TEST를 false로 바꾸면 시간 테스트 버튼이 사라져요 */
-const TEST=true;
+const TEST=false;
 const CLK={on:false,v0:0,r0:0,sp:1};
 const NOW=()=>CLK.on?CLK.v0+(Date.now()-CLK.r0)*CLK.sp:Date.now();
 /* 열차는 폰 시간대와 상관없이 한국 시간(UTC+9) 기준. kd()로 만든 Date는 getUTC*가 한국 시각 */
