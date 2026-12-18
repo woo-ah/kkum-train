@@ -1660,7 +1660,8 @@ function peersSync(force){
    const [sx,sy]=hasXY?[x,y]:spot();
    if(!force&&LIVE.synced){a.x=pc(sx<600?PL.vis.l-50:PL.vis.r+50,-195,1395);a.y=pc(sy,Y0,Y1);agGo(a,sx,sy)}else{a.x=pc(sx,-185,1385);a.y=pc(sy,Y0,Y1);a.face=Math.random()<.5?1:-1}
    a.lk=JSON.stringify([m.cap,a.acc]);PL.peers.set(k,a)}
-  else{const lk=JSON.stringify([m.cap,ACCOK(m.acc)]);if(a.lk!==lk){a.lk=lk;a.bd.style.color=capColor(m.cap);a.bd.innerHTML=agBody(ACCOK(m.acc),capOK(m.cap))}}
+  else{const lk=JSON.stringify([m.cap,ACCOK(m.acc)]);if(a.lk!==lk){a.lk=lk;a.bd.style.color=capColor(m.cap);a.bd.innerHTML=agBody(ACCOK(m.acc),capOK(m.cap))}
+   const nm=String(m.nick||'구름').slice(0,12)+(m.sun?' ☀':'');if(a.name!==nm){a.name=nm;const nb=a.el.querySelector('.nb');if(nb){nb.remove();agBubble(a,true)}}}
  }
  for(const [k,a] of PL.peers)if(!seen.has(k)){agKill(a);PL.peers.delete(k)}
  LIVE.synced=true;if(boardV)boardUI();
